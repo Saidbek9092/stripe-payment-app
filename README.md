@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stripe Payment Testing App
 
-## Getting Started
+A simple Next.js 14 application for testing Stripe Checkout integration. Features a product listing page with "Buy Now" buttons that redirect to Stripe Checkout, with success and cancel result pages.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js 14 (App Router)
+- TypeScript
+- Tailwind CSS
+- shadcn/ui components
+- Stripe Node.js SDK
+
+## Setup
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env.local` file in the root directory (or edit the existing one):
+
+```env
+STRIPE_SECRET_KEY=sk_test_YOUR_KEY_HERE
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+```
+
+**To get your Stripe test keys:**
+
+1. Go to [Stripe Dashboard](https://dashboard.stripe.com/)
+2. Make sure you're in **Test Mode** (toggle in the top-right)
+3. Go to **Developers** > **API keys**
+4. Copy the **Secret key** (starts with `sk_test_`)
+
+### 3. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Browse the product cards on the home page
+2. Click "Buy Now" on any product
+3. You'll be redirected to Stripe Checkout
+4. Use test card number: `4242 4242 4242 4242`
+   - Any future expiry date (e.g., 12/34)
+   - Any 3-digit CVC
+   - Any billing address
+5. After payment, you'll be redirected to the success or cancel page
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/
+│   ├── api/
+│   │   └── checkout/
+│   │       └── route.ts    # Stripe checkout API endpoint
+│   ├── success/
+│   │   └── page.tsx        # Success page after payment
+│   ├── cancel/
+│   │   └── page.tsx        # Cancel page for failed/cancelled payments
+│   ├── page.tsx            # Home page with product grid
+│   ├── layout.tsx
+│   └── globals.css
+├── components/
+│   ├── ui/                 # shadcn/ui components
+│   └── ProductCard.tsx     # Product card component
+└── lib/
+    └── utils.ts
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Test Cards
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Card Number | Description |
+|-------------|-------------|
+| 4242 4242 4242 4242 | Successful payment |
+| 4000 0000 0000 0002 | Declined card |
+| 4000 0000 0000 9995 | Insufficient funds |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [Stripe Testing Documentation](https://stripe.com/docs/testing) for more test card numbers.
