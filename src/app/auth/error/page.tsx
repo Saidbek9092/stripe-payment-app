@@ -19,6 +19,7 @@ export default async function AuthErrorPage({
     Configuration: "There is a problem with the server configuration.",
     AccessDenied: "You do not have access to this resource.",
     Verification: "The verification link may have expired or already been used.",
+    OAuthAccountNotLinked: "This email is already associated with another sign-in method. Please use your original sign-in provider.",
     Default: "An error occurred during authentication.",
   };
 

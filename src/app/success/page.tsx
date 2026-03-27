@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Stripe from "stripe";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
 import { Button } from "@/components/ui/button";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 import {
   Card,
   CardContent,
@@ -22,6 +25,23 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
   if (session_id && session?.user?.id) {
     await connectDB();
+
+    // Verify payment status with Stripe and update order
+    try {
+      const stripeSession = await stripe.checkout.sessions.retrieve(session_id);
+      if (stripeSession.payment_status === "paid") {
+        await Order.findOneAndUpdate(
+          { stripeSessionId: session_id, userId: session.user.id, status: "pending" },
+          {
+            status: "completed",
+            stripePaymentIntentId: stripeSession.payment_intent as string,
+          }
+        );
+      }
+    } catch (err) {
+      console.error("Failed to verify Stripe session:", err);
+    }
+
     const orderDoc = await Order.findOne({
       stripeSessionId: session_id,
       userId: session.user.id,
