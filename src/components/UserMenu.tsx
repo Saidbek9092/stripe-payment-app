@@ -1,4 +1,5 @@
 import { auth, signOut } from "@/lib/auth";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -19,12 +20,18 @@ export async function UserMenu() {
         My Orders
       </Link>
       <div className="flex items-center gap-2">
-        {session.user.image && (
-          <img
+        {session.user.image ? (
+          <Image
             src={session.user.image}
             alt={session.user.name || "User"}
-            className="w-8 h-8 rounded-full"
+            width={32}
+            height={32}
+            className="rounded-full"
           />
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium">
+            {session.user.name?.charAt(0)?.toUpperCase() || "?"}
+          </div>
         )}
         <span className="text-sm">{session.user.name}</span>
       </div>
