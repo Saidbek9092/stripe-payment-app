@@ -15,12 +15,14 @@ interface ProductCardProps {
   name: string;
   description: string;
   price: number;
+  purchased?: boolean;
 }
 
-export function ProductCard({ name, description, price }: ProductCardProps) {
+export function ProductCard({ name, description, price, purchased }: ProductCardProps) {
   const [loading, setLoading] = useState(false);
 
   const handleBuyNow = async () => {
+    if (purchased) return;
     setLoading(true);
     try {
       const response = await fetch("/api/checkout", {
@@ -30,6 +32,11 @@ export function ProductCard({ name, description, price }: ProductCardProps) {
         },
         body: JSON.stringify({ productName: name, price }),
       });
+
+      if (response.status === 401) {
+        window.location.href = "/auth/signin";
+        return;
+      }
 
       const data = await response.json();
 
@@ -46,7 +53,15 @@ export function ProductCard({ name, description, price }: ProductCardProps) {
   };
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col relative overflow-hidden">
+      {purchased && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+          <div className="bg-green-600/15 absolute inset-0" />
+          <span className="text-green-700 font-extrabold text-4xl tracking-widest uppercase -rotate-45 select-none border-4 border-green-700/50 px-6 py-2 rounded-md">
+            PAID
+          </span>
+        </div>
+      )}
       <CardHeader>
         <CardTitle>{name}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -58,9 +73,9 @@ export function ProductCard({ name, description, price }: ProductCardProps) {
         <Button
           className="w-full"
           onClick={handleBuyNow}
-          disabled={loading}
+          disabled={loading || purchased}
         >
-          {loading ? "Redirecting..." : "Buy Now"}
+          {purchased ? "Purchased" : loading ? "Redirecting..." : "Buy Now"}
         </Button>
       </CardFooter>
     </Card>

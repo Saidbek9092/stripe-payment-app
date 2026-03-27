@@ -1,5 +1,8 @@
 import { ProductCard } from "@/components/ProductCard";
 import { Badge } from "@/components/ui/badge";
+import { auth } from "@/lib/auth";
+import { connectDB } from "@/lib/mongodb";
+import { Order } from "@/models/Order";
 
 const products = [
   {
@@ -34,9 +37,23 @@ const products = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+  let purchasedProducts: string[] = [];
+
+  if (session?.user?.id) {
+    await connectDB();
+    const orders = await Order.find({
+      userId: session.user.id,
+      status: "completed",
+    }).lean();
+    purchasedProducts = orders.flatMap((order) =>
+      order.products.map((p) => p.name)
+    );
+  }
+
   return (
-    <div className="min-h-screen p-8">
+    <div className="p-8">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12">
           <div className="flex justify-center mb-4">
@@ -57,6 +74,7 @@ export default function Home() {
               name={product.name}
               description={product.description}
               price={product.price}
+              purchased={purchasedProducts.includes(product.name)}
             />
           ))}
         </div>
