@@ -16,6 +16,9 @@ export async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4">
+      <Link href="/repos" className="text-sm hover:underline">
+        Repositories
+      </Link>
       <Link href="/orders" className="text-sm hover:underline">
         My Orders
       </Link>
