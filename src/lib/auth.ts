@@ -14,6 +14,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     GitHub({
       clientId: process.env.AUTH_GITHUB_ID!,
       clientSecret: process.env.AUTH_GITHUB_SECRET!,
+      allowDangerousEmailAccountLinking: true,
+      authorization: {
+        params: {
+          scope: "read:user user:email repo delete_repo read:org",
+        },
+      },
     }),
   ],
   session: {
@@ -25,6 +31,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     error: "/auth/error",
   },
   callbacks: {
+    async signIn({ account }) {
+      // Update access_token when re-linking GitHub (e.g. after revoking/reconnecting)
+      if (account?.provider === "github" && account.providerAccountId) {
+        const client = await clientPromise;
+        const db = client.db();
+        await db.collection("accounts").updateOne(
+          { provider: "github", providerAccountId: account.providerAccountId },
+          { $set: { access_token: account.access_token, scope: account.scope } }
+        );
+      }
+      return true;
+    },
     async session({ session, user }) {
       if (session.user) {
         session.user.id = user.id;
